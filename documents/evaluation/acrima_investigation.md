@@ -146,3 +146,78 @@ Comparison with the local files:
 
 - Confirm the meaning of `_g_` from the authors' dataset page or the files
   released with the dataset.
+
+## Score distribution check
+
+Checked on 27 November 2026. No model was run; only saved outputs were read.
+
+Input: `results/external/frozen_run_20261030/predictions.csv`, glaucoma rows
+only. Scores are the `raw_logit` column (higher means more likely glaucoma).
+Quantiles are the 10th, 25th, 50th (median), 75th and 90th percentiles of
+each label group. "At or above threshold" uses the calibrated `probability`
+and the frozen threshold, before uncertain referrals.
+
+Shared model, seed 42 (frozen threshold about 0.0147 for every dataset):
+
+| Dataset | Group | n | Logit quantiles (10/25/50/75/90%) | At or above threshold |
+|---|---|---|---|---|
+| ORIGA | Glaucoma | 168 | -3.50, -1.56, 0.23, 2.31, 4.77 | 67.9% |
+| ORIGA | No glaucoma | 482 | -6.56, -4.97, -2.73, -0.73, 1.21 | 29.3% |
+| DRISHTI-GS | Glaucoma | 70 | -3.17, -0.81, 1.58, 4.99, 6.27 | 77.1% |
+| DRISHTI-GS | No glaucoma | 31 | -7.83, -6.43, -3.26, -1.46, 0.15 | 25.8% |
+| retina_dataset_2016 | Glaucoma | 101 | -2.79, -1.36, 0.57, 2.59, 4.92 | 69.3% |
+| retina_dataset_2016 | No glaucoma | 500 | -4.30, -3.10, -1.77, -0.68, 0.55 | 34.4% |
+| ACRIMA | Glaucoma | 396 | -8.79, -5.93, -3.24, -1.83, -1.06 | 10.6% |
+| ACRIMA | No glaucoma | 309 | -7.95, -5.90, -3.57, -1.86, -0.88 | 13.3% |
+
+ACRIMA AUROC for every model and seed, computed from `raw_logit` with the
+same pairwise method as above:
+
+| Model | Seed 42 | Seed 43 | Seed 44 | Mean |
+|---|---|---|---|---|
+| Shared | 0.510 | 0.642 | 0.514 | 0.555 |
+| Single-task glaucoma | 0.314 | 0.505 | 0.404 | 0.408 |
+
+The means match the values reported in the technical paper (0.555 and 0.408).
+
+Findings from the saved scores:
+
+- On ORIGA, DRISHTI-GS and retina_dataset_2016, glaucoma images have clearly
+  higher scores than non-glaucoma images (median logits above zero against
+  medians of -1.77 to -3.26).
+- On ACRIMA, the two groups have almost the same score distribution (medians
+  -3.24 and -3.57, and similar spread). Both groups score in the range of the
+  non-glaucoma images from the other datasets.
+- Because the two ACRIMA distributions overlap almost completely, moving the
+  threshold changes the referral rate of both groups by similar amounts. A
+  different threshold or a different calibration would therefore not be
+  expected to fix the low ACRIMA performance for this model.
+- ACRIMA AUROC varies widely across seeds (0.314 to 0.642).
+- The single-task model with seed 42 has an AUROC of 0.314, well below 0.5:
+  it gives glaucoma images slightly lower scores than non-glaucoma images.
+  A confidence interval for this value was not computed here.
+
+What these findings do not show: they describe how the model scored ACRIMA.
+They do not identify the cause.
+
+## Hypotheses not yet tested
+
+Each of these is consistent with the scores above, and none has been tested:
+
+- **Image framing.** ACRIMA images are released already cropped around the
+  optic disc, while the models were trained on full fundus photographs from
+  ODIR-5K. After preprocessing, the optic disc may appear at a very different
+  scale from what the models saw in training.
+- **Labeling criteria.** The ACRIMA authors note that public datasets use
+  different labeling criteria. ACRIMA's definition of glaucoma may differ from
+  the ODIR-5K labels used for training.
+- **Acquisition differences.** Camera, image quality or other capture
+  differences may affect the scores.
+
+The below-chance result of one model suggests that some image property
+differs between the two ACRIMA groups and pushes scores in the wrong
+direction. What that property is remains unknown.
+
+Next planned check: compare a sample of preprocessed ACRIMA images with
+preprocessed images from another external dataset (for example ORIGA) to see
+what the model receives as input, in particular the size of the optic disc.
