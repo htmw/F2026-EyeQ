@@ -221,3 +221,40 @@ direction. What that property is remains unknown.
 Next planned check: compare a sample of preprocessed ACRIMA images with
 preprocessed images from another external dataset (for example ORIGA) to see
 what the model receives as input, in particular the size of the optic disc.
+
+## Initial visual framing check
+
+Checked on 2 December 2026. Selected four images per dataset and label group
+from ORIGA and ACRIMA (16 images total). Within each group, shared seed 42
+glaucoma prediction rows were sorted by path, then sampled using a fresh
+`random.Random(42).sample(group, 4)`. Selection did not use prediction scores.
+The existing processed images were viewed at the same display size.
+
+| Dataset | Label | Selected filenames |
+| --- | --- | --- |
+| ORIGA | 0 | 408.jpg, 062.jpg, 013.jpg, 475.jpg |
+| ORIGA | 1 | 645.jpg, 229.jpg, 076.jpg, 382.jpg |
+| ACRIMA | 0 | Im058_ACRIMA.jpg, Im013_ACRIMA.jpg, Im141_ACRIMA.jpg, Im126_ACRIMA.jpg |
+| ACRIMA | 1 | Im637_g_ACRIMA.jpg, Im367_g_ACRIMA.jpg, Im322_g_ACRIMA.jpg, Im689_g_ACRIMA.jpg |
+
+In this sample, ORIGA retains a broad fundus view, while ACRIMA shows a much
+tighter view around the optic disc. The disc occupies a visibly larger fraction
+of the ACRIMA inputs despite both datasets having 512 x 512 processed images.
+This supports investigating image framing as a candidate explanation. It is
+not a measured disc-size comparison across the full datasets, does not verify
+diagnoses, and does not establish that framing caused the performance drop.
+An additional ODIR training sample was checked on 2 December: rows with
+`split=train` were grouped by glaucoma label and sorted by filename, then four
+were selected per group using a fresh `random.Random(42)` for each group.
+Label 0: 2219_right.jpg, 1186_right.jpg, 3145_right.jpg, 2991_right.jpg.
+Label 1: 1495_left.jpg, 1238_right.jpg, 1212_right.jpg, 2030_right.jpg.
+These processed training examples also retain a broad retinal view, although
+clarity and illumination vary and the disc is not clearly visible in every
+example. This small sample supports the framing hypothesis, not a causal claim.
+
+Before testing an intervention, compare a fixed sample of training inputs and
+define the transformation and evaluation measures in advance. A scale/padding
+experiment could test sensitivity to framing, but cannot restore the retinal
+context absent from the original ACRIMA images. Any experiment informed by
+these external results must be reported as exploratory, without changing the
+approved model or retrospectively replacing the frozen external evaluation.
