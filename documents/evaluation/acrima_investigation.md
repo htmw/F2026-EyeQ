@@ -258,3 +258,30 @@ experiment could test sensitivity to framing, but cannot restore the retinal
 context absent from the original ACRIMA images. Any experiment informed by
 these external results must be reported as exploratory, without changing the
 approved model or retrospectively replacing the frozen external evaluation.
+
+## Fixed exploratory experiment plan
+
+Recorded before running the intervention on 2 December 2026.
+
+- Question: does reducing the apparent image scale improve glaucoma ranking
+  on ACRIMA for the deployed shared seed-42 model?
+- Compare original processed RGB images with images resized to 256 x 256
+  using area interpolation, centered on a black 512 x 512 RGB canvas.
+  No extra JPEG encoding is applied to either branch of this experiment.
+- Use all 705 ACRIMA images and all 650 ORIGA images as a comparison dataset.
+  ORIGA helps reveal whether the change damages performance elsewhere.
+- Keep weights, normalization, calibration, thresholds and margins fixed.
+  Do not search over scales or select new cutoffs using these results.
+- Recompute unchanged-image scores and compare them with saved logits before
+  running the intervention. Stop if the maximum absolute difference exceeds
+  0.0001 or input fingerprints differ from the frozen run.
+- Primary measure: paired change in AUROC. Also report sensitivity,
+  specificity, referral rate, uncertain rate and calibrated Brier score.
+  Use 2,000 paired image-level bootstrap resamples (seed 42) for the AUROC
+  difference interval. Patient dependence cannot be accounted for here.
+- This is a single-model exploratory experiment informed by already-seen
+  external results. An improved score would not confirm the cause or justify
+  deployment. Padding also changes borders, context and effective resolution;
+  it does not isolate optic-disc scale or reconstruct missing retinal context.
+- Save code, per-image predictions, input hashes and metrics separately.
+  Report an unsuccessful intervention as such; do not replace frozen results.
