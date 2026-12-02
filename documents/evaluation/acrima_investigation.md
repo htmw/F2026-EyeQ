@@ -286,6 +286,13 @@ Recorded before running the intervention on 2 December 2026.
 - Save code, per-image predictions, input hashes and metrics separately.
   Report an unsuccessful intervention as such; do not replace frozen results.
 
+Clarification added on 2 December 2026, after the plan was recorded: "the
+deployed shared seed-42 model" refers to the approved shared seed-42 PyTorch
+checkpoint, which is the model this experiment used. The application runs an
+ONNX conversion of that checkpoint. The team reported that the conversion
+gives the same results on the 1,024 validation eyes; that check is not part of
+this investigation. The plan above is otherwise unchanged.
+
 ## Pilot outcome
 
 The fixed experiment completed on 2 December 2026. Full evidence and
