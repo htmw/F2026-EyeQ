@@ -285,3 +285,37 @@ Recorded before running the intervention on 2 December 2026.
   it does not isolate optic-disc scale or reconstruct missing retinal context.
 - Save code, per-image predictions, input hashes and metrics separately.
   Report an unsuccessful intervention as such; do not replace frozen results.
+
+## Pilot outcome
+
+The fixed experiment completed on 2 December 2026. Full evidence and
+reproduction instructions are in
+`results/acrima_investigation/scale_pilot_20261202/README.md`.
+
+- Both unchanged-image runs reproduced the saved logits exactly.
+- ACRIMA AUROC increased from 0.5098 to 0.6575. The paired difference was
+  +0.1477 (image-bootstrap 95% interval +0.1002 to +0.1936).
+- ACRIMA sensitivity increased from 14.65% to 42.68%, but 227 of 396 glaucoma
+  cases were still not referred. Specificity changed from 83.17% to 82.52%.
+- ORIGA AUROC changed from 0.7665 to 0.7755; its difference interval includes
+  zero. Its referral rate increased from 41.38% to 91.85%, and specificity
+  dropped from 68.46% to 10.79% using the unchanged decision rule.
+
+Conclusion: the combined scale-and-padding intervention affects the model's
+outputs and improves ACRIMA ranking in this pilot, but is unsuitable as a
+drop-in change to the approved pipeline. Retain the frozen production setup.
+This is exploratory evidence from one seed, not proof of causation or a
+validated improvement. No threshold was tuned on these external results.
+
+## Review status
+
+- Baseline arithmetic, local label consistency, paths and preprocessing:
+  checked. Independent source confirmation of the filename convention is
+  still open and must not be described as completed.
+- Initial score and visual investigation: documented; causal explanation
+  remains unresolved.
+- One fixed potential improvement: implemented, tested and evaluated, with
+  both benefits and adverse effects reported.
+- Findings and limitations: documented for team review. Story closure and
+  any acceptance of the unresolved provenance limitation remain for review;
+  no Jira status or production deployment was changed by this experiment.
