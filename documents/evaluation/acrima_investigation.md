@@ -410,7 +410,52 @@ seen. Correlations do not establish cause. No confidence intervals were
 computed. No size-matched comparison is reported, because the size
 distributions differ substantially and any size bins would be chosen after
 seeing the data. Of the 396 glaucoma images, 168 are within the non-glaucoma
-width range (265 to 652 px), 25 are narrower and 203 are wider. The check does not verify the diagnoses or explain why the sizes differ.
+width range (265 to 652 px), 25 are narrower and 203 are wider. The check
+does not verify the diagnoses or explain why the sizes differ.
+
+## Fixed size-equalization test plan
+
+Recorded on 3 December 2026, before running the test. This is a diagnostic
+test of one candidate explanation, not a proposed change to the pipeline.
+
+- Question: if every ACRIMA original is first reduced to the same pixel size,
+  does the shared seed-42 model rank glaucoma above normal images better
+  than with the current inputs? This tests whether the difference in original
+  pixel size (and the resulting difference in effective resolution and
+  sharpness) contributes to the poor ACRIMA ranking.
+- Model: the approved shared seed-42 PyTorch checkpoint, with unchanged
+  weights, normalization, calibration, threshold and margin. Glaucoma output
+  only.
+- Data: all 705 ACRIMA images. No other dataset is included, because the
+  question is about the difference between the two ACRIMA label groups.
+- Current condition: the stored processed images used in the frozen run.
+- Size-equalized condition: for each original image, apply the existing
+  `crop_fundus` function, resize to 265 x 265 with `cv2.INTER_AREA`, resize to
+  512 x 512 with `cv2.INTER_AREA`, encode as JPEG with default settings (as
+  in `scripts/preprocess_images.py`) and decode, all in memory. 265 px is the
+  smallest original width in the normal group, fixed from the image property
+  check, so no normal image is enlarged at the first resize. The 25
+  glaucoma images narrower than 265 px are enlarged at that step. Only this
+  one size is tested; no other sizes will be tried.
+- Checks before the test: the current condition must reproduce the saved
+  logits (stop if the maximum absolute difference exceeds 0.0001), and the
+  same in-memory pipeline without the 265 px step must reproduce the stored
+  processed images byte for byte (stop otherwise). Input hashes must match the
+  frozen run manifest.
+- Primary measure: paired change in AUROC, with a 95% interval from 2,000
+  paired image-level bootstrap resamples (seed 42). Secondary: within-label
+  Spearman correlation between original width and logit in each condition;
+  sensitivity, specificity, referral rate and uncertain rate under the frozen
+  settings, for information only.
+- Reading the result: an increase whose interval excludes zero would support
+  pixel size as one contributor. An interval that includes zero would give no
+  evidence that it contributes. A decrease will be reported as it is.
+  None of these outcomes would prove or rule out a cause: resizing also
+  changes blur and compression, and it does not change framing or how much of
+  the retina each crop shows. Labeling criteria remain untested.
+- This is exploratory and informed by already-seen ACRIMA results. Save code,
+  per-image predictions, input hashes and metrics in a new folder under
+  `results/acrima_investigation/`. Do not replace frozen results.
 
 ## Review status
 
