@@ -5,6 +5,47 @@
 Investigate the low glaucoma performance on ACRIMA.
 The approved model and frozen settings remain unchanged.
 
+## Summary
+
+Written on 3 December 2026. Details and evidence are in the sections below.
+
+The approved model (shared, seed 42) could not distinguish glaucoma from
+non-glaucoma images on ACRIMA: AUROC 0.5098, sensitivity 14.65% and
+specificity 83.17% under the frozen settings.
+
+What was checked:
+
+- Labels follow the authors' filename convention, confirmed from the dataset
+  Readme. Counts match the paper (396 glaucoma, 309 normal).
+- The saved metrics were reproduced from the saved predictions, and the
+  preprocessing reproduces the evaluated images byte for byte. This shows the
+  pipeline is consistent, not that its preprocessing suits ACRIMA.
+- The low AUROC does not depend on the threshold or calibration, because both
+  keep the order of the scores. Glaucoma and non-glaucoma images received
+  almost the same score distribution.
+- ACRIMA images are close-up crops around the optic disc, while the model was
+  trained on wider retinal photographs.
+- Making the image content smaller (half-scale on a black canvas) raised
+  ACRIMA AUROC to 0.6575, a paired change of +0.1477 (95% interval +0.1002
+  to +0.1936). On ORIGA, the same change raised referrals from 41.38% to
+  91.85% under the frozen settings, so it is not usable as a drop-in fix.
+- Glaucoma originals are larger than non-glaucoma originals (median width 673
+  against 346 px), and larger originals received lower scores. The tested
+  size adjustment (all originals reduced to 265 px first) did not improve
+  AUROC (0.4985), while the half-scale change removed the relation between
+  width and score.
+
+Conclusion: the model struggled with ACRIMA's close-up retinal photos. Making
+the image content smaller improved its ability to rank glaucoma above
+non-glaucoma images, suggesting that framing contributes to the problem.
+However, this change caused too many referrals on ORIGA, so the app was kept
+unchanged. The investigation found a likely contributor, not a proven single
+cause. Differences in labeling criteria between datasets could not be tested.
+
+All experiments after the baseline check were exploratory, use one model and
+seed, and were informed by already-seen ACRIMA results. They would need
+replication on untouched data before any claim of improvement.
+
 ## Saved baseline
 
 Source: `results/external/frozen_run_20261030/metrics.csv`
