@@ -50,7 +50,10 @@ However, scale, padding and resolution effects remain combined, so the
 experiment does not isolate a single cause. Referral performance under the
 frozen thresholds sometimes deteriorated, making the transformation
 unsuitable as a direct deployment change, so the app was kept unchanged.
-Differences in labeling criteria between datasets could not be tested.
+Differences in labeling criteria between datasets could not be tested:
+ACRIMA releases only images and labels, without the clinical information
+(such as eye pressure, visual field or OCT results) behind each diagnosis,
+and the team has no clinicians to re-grade the images under one shared rule.
 
 All experiments after the baseline check were exploratory and were informed
 by already-seen ACRIMA results. The replication used the same datasets, so it
