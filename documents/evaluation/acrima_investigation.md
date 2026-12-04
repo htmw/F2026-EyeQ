@@ -44,7 +44,8 @@ or directly in the local Downloads folder.
 These checks establish that the CSV agrees with the local filenames and that
 the original image paths resolve. They do not independently confirm the
 authors' meaning of `_g_`. Source confirmation remains open; this is not
-evidence that the labels are wrong. No labels were changed.
+evidence that the labels are wrong. No labels were changed. (Source
+confirmation was completed on 3 December 2026; see "Dataset source".)
 
 ## Preprocessing and saved-run check
 
@@ -142,10 +143,31 @@ Comparison with the local files:
   convention but do not show that each image has the authors' label. The
   figshare page could not be read during this check.
 
+Update, 3 December 2026: the filename convention is confirmed by the
+authors' dataset documentation. The figshare item above contains
+`Database.zip` (22.51 MB), which holds an `Images` folder and a `Readme.txt`.
+That Readme states:
+
+- The database has 705 fundus images, 396 glaucomatous and 309 normal,
+  collected at FISABIO Oftalmología Médica in Valencia, Spain.
+- Images were annotated by glaucoma experts, cropped around the optic disc
+  and renamed.
+- Image names are "Im", a three-digit number from 001 to 705, then the label
+  ("_g_" for a pathological image, "_" for a normal image), then "ACRIMA".
+  Its examples are "Im686_g_ACRIMA" (glaucomatous) and "Im001_ACRIMA"
+  (normal).
+
+This matches the rule in `scripts/build_external_labels.py`, so the
+project-generated labels follow the authors' convention. It confirms the
+naming rule, not each diagnosis. The Readme does not describe how the crop
+size was chosen or why original image sizes differ between the two groups.
+The Readme was read from the archive on figshare; the archive was not added
+to the repository.
+
 ## Checks still needed
 
-- Confirm the meaning of `_g_` from the authors' dataset page or the files
-  released with the dataset.
+- None for the label convention (resolved on 3 December 2026; see the update
+  under "Dataset source").
 
 ## Score distribution check
 
@@ -328,8 +350,9 @@ colour, contrast and sharpness) could also relate to the disease itself.
 
 Method: `scripts/acrima_image_properties.py` reads all 705 original ACRIMA
 images (before preprocessing), the project-generated labels in
-`labels/external/acrima_labels.csv` (built from the `_g_` filename rule, which
-is not yet confirmed by the authors), and the saved seed 42 glaucoma logits in
+`labels/external/acrima_labels.csv` (built from the `_g_` filename rule; the
+rule was confirmed from the authors' dataset Readme later on 3 December 2026,
+see "Dataset source"), and the saved seed 42 glaucoma logits in
 `results/external/frozen_run_20261030/predictions.csv`. For each property it
 reports the median per label group, the AUC of the property alone for
 separating the groups (0.5 means no separation; values far below 0.5 mean
@@ -392,8 +415,9 @@ width range (265 to 652 px), 25 are narrower and 203 are wider. The check does n
 ## Review status
 
 - Baseline arithmetic, local label consistency, paths and preprocessing:
-  checked. Independent source confirmation of the filename convention is
-  still open and must not be described as completed.
+  checked. The filename convention was confirmed from the authors' dataset
+  Readme on 3 December 2026. This confirms the naming rule, not each
+  diagnosis.
 - Initial score and visual investigation: documented; causal explanation
   remains unresolved.
 - Original image property check (3 December 2026): documented. Original
@@ -401,6 +425,6 @@ width range (265 to 652 px), 25 are narrower and 203 are wider. The check does n
   scores; the cause of the size difference is unknown.
 - One fixed potential improvement: implemented, tested and evaluated, with
   both benefits and adverse effects reported.
-- Findings and limitations: documented for team review. Story closure and
-  any acceptance of the unresolved provenance limitation remain for review;
+- Findings and limitations: documented for team review. Story closure
+  remains for review;
   no Jira status or production deployment was changed by this experiment.
