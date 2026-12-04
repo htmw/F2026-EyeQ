@@ -7,7 +7,8 @@ The approved model and frozen settings remain unchanged.
 
 ## Summary
 
-Written on 3 December 2026. Details and evidence are in the sections below.
+Written on 3 December 2026 and updated on 4 December 2026 after the seed
+replication. Details and evidence are in the sections below.
 
 The approved model (shared, seed 42) could not distinguish glaucoma from
 non-glaucoma images on ACRIMA: AUROC 0.5098, sensitivity 14.65% and
@@ -29,22 +30,32 @@ What was checked:
   ACRIMA AUROC to 0.6575, a paired change of +0.1477 (95% interval +0.1002
   to +0.1936). On ORIGA, the same change raised referrals from 41.38% to
   91.85% under the frozen settings, so it is not usable as a drop-in fix.
+- Repeated on all six released glaucoma models (shared and single-task,
+  seeds 42 to 44), the same change raised ACRIMA AUROC for all six, with
+  95% intervals above zero for five. Shared seed 43 (+0.0154) had an
+  interval that includes zero. On ORIGA, single-task seed 42 AUROC fell
+  (-0.0592), and referral and sensitivity under the frozen thresholds
+  changed differently across models, sometimes for the worse.
 - Glaucoma originals are larger than non-glaucoma originals (median width 673
   against 346 px), and larger originals received lower scores. The tested
   size adjustment (all originals reduced to 265 px first) did not improve
   AUROC (0.4985), while the half-scale change removed the relation between
   width and score.
 
-Conclusion: the model struggled with ACRIMA's close-up retinal photos. Making
-the image content smaller improved its ability to rank glaucoma above
-non-glaucoma images, suggesting that framing contributes to the problem.
-However, this change caused too many referrals on ORIGA, so the app was kept
-unchanged. The investigation found a likely contributor, not a proven single
-cause. Differences in labeling criteria between datasets could not be tested.
+Conclusion: the models struggled with ACRIMA's close-up retinal photos.
+Reducing image scale and adding black padding improved ACRIMA AUROC across
+all six models, with confidence intervals above zero for five. This supports
+sensitivity to image presentation as a contributor to the performance drop.
+However, scale, padding and resolution effects remain combined, so the
+experiment does not isolate a single cause. Referral performance under the
+frozen thresholds sometimes deteriorated, making the transformation
+unsuitable as a direct deployment change, so the app was kept unchanged.
+Differences in labeling criteria between datasets could not be tested.
 
-All experiments after the baseline check were exploratory, use one model and
-seed, and were informed by already-seen ACRIMA results. They would need
-replication on untouched data before any claim of improvement.
+All experiments after the baseline check were exploratory and were informed
+by already-seen ACRIMA results. The replication used the same datasets, so it
+is not independent confirmation. Any claim of improvement would need
+evaluation on untouched data.
 
 ## Saved baseline
 
@@ -614,6 +625,52 @@ comes from one model. ACRIMA AUROC varies widely across models and seeds
   informed by already-seen ACRIMA results. Results go in a new folder under
   `results/acrima_investigation/`; frozen results are not replaced.
 
+## Seed replication outcome
+
+The fixed replication ran on 3 December 2026 (local time), after the plan
+above was committed and pushed (commit 4ff30fb). Full evidence and
+reproduction instructions are in
+`results/acrima_investigation/scale_seed_replication_20261203/README.md`.
+
+- All checks passed: settings, checkpoints, labels and images matched the
+  frozen run; every model reproduced its saved logits exactly; shared seed 42
+  reproduced the pilot exactly.
+
+ACRIMA AUROC, original to half-scale (change and 95% interval):
+
+| Model | Original | Half-scale | Change [95% interval] |
+|---|---|---|---|
+| Shared 42 (reproduction check) | 0.5098 | 0.6575 | +0.1477 [+0.1002, +0.1936] |
+| Shared 43 | 0.6418 | 0.6572 | +0.0154 [-0.0386, +0.0670] |
+| Shared 44 | 0.5136 | 0.6139 | +0.1003 [+0.0660, +0.1335] |
+| Single 42 | 0.3144 | 0.6141 | +0.2997 [+0.2573, +0.3415] |
+| Single 43 | 0.5048 | 0.6794 | +0.1746 [+0.1313, +0.2144] |
+| Single 44 | 0.4042 | 0.6143 | +0.2101 [+0.1571, +0.2636] |
+
+- Reading rule: four of the five newly tested models had an interval above
+  zero, so the improvement is described as consistent across models. ACRIMA
+  AUROC increased numerically for all six models, with intervals above zero
+  for five of six. Shared seed 43, which had the highest original AUROC, had
+  a small increase whose interval includes zero.
+- ORIGA AUROC changes were small for five models (intervals include zero).
+  Single-task seed 42 decreased from 0.7795 to 0.7204 (-0.0592, interval
+  -0.1016 to -0.0161).
+- Decision performance under the frozen thresholds changed differently across
+  models. ORIGA referral rates rose sharply for shared 42 (41.38% to 91.85%),
+  single 43 (40.46% to 78.15%) and single 44 (29.23% to 88.77%), and fell for
+  the other three. ACRIMA sensitivity fell for shared 44 (22.98% to 9.09%) and
+  single 42 (84.60% to 10.10%) and rose for the others.
+
+Conclusion: reducing image scale and adding black padding improved ACRIMA
+AUROC across all six models, with confidence intervals above zero for five.
+This supports sensitivity to image presentation as a contributor to the
+performance drop. However, scale, padding and resolution effects remain
+combined, so the experiment does not isolate a single cause. Referral
+performance under the frozen thresholds sometimes deteriorated, making the
+transformation unsuitable as a direct deployment change. These are
+exploratory replications on the same datasets, not independent confirmation
+on new data.
+
 ## Review status
 
 - Baseline arithmetic, local label consistency, paths and preprocessing:
@@ -631,6 +688,9 @@ comes from one model. ACRIMA AUROC varies widely across models and seeds
 - Score change by original width (3 December 2026, post-hoc): documented.
   It links the size finding with the half-scale result and points to the
   scale of image content as the leading, unproven explanation.
+- Seed replication of the half-scale experiment (3 December 2026): planned
+  before running, completed and documented for all six glaucoma models,
+  including the ORIGA deterioration for single-task seed 42.
 - One fixed potential improvement: implemented, tested and evaluated, with
   both benefits and adverse effects reported.
 - Findings and limitations: documented for team review. Story closure
