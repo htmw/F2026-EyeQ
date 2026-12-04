@@ -457,6 +457,31 @@ test of one candidate explanation, not a proposed change to the pipeline.
   per-image predictions, input hashes and metrics in a new folder under
   `results/acrima_investigation/`. Do not replace frozen results.
 
+## Size-equalization outcome
+
+The fixed test ran on 3 December 2026, after the plan above was committed and
+pushed (commit 28a5cc1). Full evidence and reproduction instructions are in
+`results/acrima_investigation/size_equalization_20261203/README.md`.
+
+- All checks passed: input hashes matched the frozen run, the in-memory
+  preprocessing reproduced all 705 stored images byte for byte, and the
+  current condition reproduced the saved logits exactly.
+- ACRIMA AUROC changed from 0.5098 to 0.4985. The paired difference was
+  -0.0113 (image-bootstrap 95% interval -0.0182 to -0.0047).
+- Sensitivity changed from 14.65% to 16.41% and specificity from 83.17% to
+  79.29% under the frozen settings.
+- Within each label group, wider originals still received lower scores after
+  equalization (Spearman -0.371 for normal and -0.182 for glaucoma, against
+  -0.379 and -0.216 before).
+
+Conclusion: equalizing original pixel size did not improve ACRIMA ranking.
+Under the rule fixed in the plan, this does not support differences in pixel
+size, effective resolution or sharpness as a contributor. The relation
+between original width and score remained, which suggests it reflects image
+content (for example how much retina each crop shows or the apparent scale of
+the optic disc) rather than resolution. That suggestion is a hypothesis and
+was not tested. This is exploratory evidence from one seed.
+
 ## Review status
 
 - Baseline arithmetic, local label consistency, paths and preprocessing:
@@ -468,6 +493,9 @@ test of one candidate explanation, not a proposed change to the pipeline.
 - Original image property check (3 December 2026): documented. Original
   image size differs strongly between label groups and relates to the saved
   scores; the cause of the size difference is unknown.
+- Size-equalization test (3 December 2026): planned before running,
+  completed and documented. It did not improve ACRIMA ranking and does not
+  support pixel resolution as a contributor.
 - One fixed potential improvement: implemented, tested and evaluated, with
   both benefits and adverse effects reported.
 - Findings and limitations: documented for team review. Story closure
