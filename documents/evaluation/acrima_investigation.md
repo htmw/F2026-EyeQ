@@ -577,6 +577,43 @@ this investigation, but it is not proven. The half-scale change also adds a blac
 resolution, the width groups come from the data, all results are from one
 seed, and labeling criteria remain untested.
 
+## Fixed seed replication plan for the half-scale experiment
+
+Recorded on 3 December 2026, before running. The half-scale result so far
+comes from one model. ACRIMA AUROC varies widely across models and seeds
+(0.314 to 0.642), so the result may be partly model-specific.
+
+- Question: does the half-scale change improve ACRIMA ranking across the
+  released glaucoma models, not only the shared seed-42 model?
+- Models: all six released glaucoma models (shared and single-task, seeds 42,
+  43 and 44), loaded from the checkpoints whose SHA-256 hashes are recorded
+  in `results/external/frozen_run_20261030/run_manifest.json`. Stop if any
+  hash differs. The shared seed-42 model is rerun as a reproduction check of
+  the pilot and is not counted as new evidence.
+- Data and transformation: exactly as in the pilot. All 705 ACRIMA and 650
+  ORIGA processed images; each is scored unchanged and after resizing to
+  256 x 256 with `cv2.INTER_AREA`, centered on a black 512 x 512 canvas.
+- Settings: each model's own frozen Platt parameters, threshold and margin
+  from `results/calibration/frozen_settings.json`. Nothing is fitted or
+  tuned.
+- Checks: for every model, unchanged-image logits must reproduce the saved
+  frozen logits (stop if the maximum absolute difference exceeds 0.0001).
+  For shared seed 42, half-scale logits must also match the pilot within
+  0.0001.
+- Primary measure: paired ACRIMA AUROC change for each model, with a 95%
+  interval from 2,000 paired image-level bootstrap resamples (seed 42).
+  Also report ORIGA AUROC change, and ACRIMA and ORIGA sensitivity,
+  specificity and referral rate under the frozen settings.
+- Reading rule, applied to the five models other than shared seed 42:
+  if at least four show an ACRIMA AUROC increase whose interval is above
+  zero, the improvement is described as consistent across models. If at
+  most one does, the pilot result is described as not replicated. Otherwise
+  it is described as mixed. All six results are reported either way.
+- This replication does not change the conclusion that the half-scale change
+  is not a drop-in fix, and it cannot prove a cause. It is exploratory and
+  informed by already-seen ACRIMA results. Results go in a new folder under
+  `results/acrima_investigation/`; frozen results are not replaced.
+
 ## Review status
 
 - Baseline arithmetic, local label consistency, paths and preprocessing:
