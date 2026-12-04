@@ -474,13 +474,14 @@ pushed (commit 28a5cc1). Full evidence and reproduction instructions are in
   equalization (Spearman -0.371 for normal and -0.182 for glaucoma, against
   -0.379 and -0.216 before).
 
-Conclusion: equalizing original pixel size did not improve ACRIMA ranking.
-Under the rule fixed in the plan, this does not support differences in pixel
-size, effective resolution or sharpness as a contributor. The relation
-between original width and score remained, which suggests it reflects image
-content (for example how much retina each crop shows or the apparent scale of
-the optic disc) rather than resolution. That suggestion is a hypothesis and
-was not tested. This is exploratory evidence from one seed.
+Conclusion: the tested size adjustment did not improve ACRIMA ranking.
+Under the rule fixed in the plan, this gives no support for differences in
+pixel size as a contributor. It does not rule out resolution-related effects:
+resizing to one size does not make sharpness exactly equal across images.
+The relation between original width and score remained, which suggests it
+may reflect image content (for example how much retina each crop shows or the
+apparent scale of the optic disc). That suggestion is a hypothesis and was
+not tested. This is exploratory evidence from one seed.
 
 ## Score change by original width
 
@@ -528,10 +529,10 @@ Verified findings:
 
 Interpretation (hypothesis, not tested directly): taken together, the two
 tests suggest that the scale of the image content (for example how large the
-optic disc and nearby structures appear, compared with the full fundus
-photographs used in training) affects the scores more than pixel resolution
-does. This is the leading explanation from this investigation, but it is not
-proven. The half-scale change also adds a black border and reduces
+optic disc and nearby structures appear, compared with the wider retinal
+photographs used in training) contributes to the poor ACRIMA scores, while
+the tested size adjustment did not help. This is the leading explanation from
+this investigation, but it is not proven. The half-scale change also adds a black border and reduces
 resolution, the width groups come from the data, all results are from one
 seed, and labeling criteria remain untested.
 
@@ -547,8 +548,8 @@ seed, and labeling criteria remain untested.
   image size differs strongly between label groups and relates to the saved
   scores; the cause of the size difference is unknown.
 - Size-equalization test (3 December 2026): planned before running,
-  completed and documented. It did not improve ACRIMA ranking and does not
-  support pixel resolution as a contributor.
+  completed and documented. The tested size adjustment did not improve
+  ACRIMA ranking; resolution-related effects are not ruled out.
 - Score change by original width (3 December 2026, post-hoc): documented.
   It links the size finding with the half-scale result and points to the
   scale of image content as the leading, unproven explanation.

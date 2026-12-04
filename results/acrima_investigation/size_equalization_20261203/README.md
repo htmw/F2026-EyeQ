@@ -51,14 +51,14 @@ Within-label Spearman correlation between original image width and logit:
 
 Reducing every original to the same pixel size before preprocessing did not improve
 ACRIMA ranking; AUROC decreased slightly. Under the rule fixed in the plan, this result
-does not support differences in original pixel size, and the resulting differences in
-effective resolution and sharpness, as a contributor to the poor ACRIMA ranking.
+gives no support for differences in original pixel size as a contributor to the poor
+ACRIMA ranking. It does not rule out resolution-related effects: resizing to one size
+does not make sharpness exactly equal across images.
 
 After equalization, wider originals still received lower scores within each label
 group, with correlations close to those of the current inputs. A possible explanation
 is that the relation reflects image content, such as how much of the retina each crop
-shows or the apparent scale of the optic disc, rather than pixel resolution. This was
-not tested here.
+shows or the apparent scale of the optic disc. This was not tested here.
 
 ## Limitations
 
