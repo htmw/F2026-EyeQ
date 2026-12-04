@@ -482,6 +482,59 @@ content (for example how much retina each crop shows or the apparent scale of
 the optic disc) rather than resolution. That suggestion is a hypothesis and
 was not tested. This is exploratory evidence from one seed.
 
+## Score change by original width
+
+Checked on 3 December 2026, after both the half-scale experiment and the
+size-equalization test had been seen. No model was run. This is a post-hoc,
+exploratory comparison of saved outputs.
+
+Method: `scripts/acrima_scale_gain_by_width.py` joins the saved ACRIMA
+predictions of `scale_pilot_20261202` and `size_equalization_20261203` with
+the original widths from `image_properties_20261203`. The script first checks
+that both saved runs contain identical current logits. Output:
+`results/acrima_investigation/scale_gain_by_width_20261203/summary.json`.
+
+Within-label Spearman correlation between original width and logit:
+
+| Input | Normal | Glaucoma | AUROC |
+|---|---|---|---|
+| Current | -0.379 | -0.216 | 0.5098 |
+| Size-equalized (265 px step) | -0.371 | -0.182 | 0.4985 |
+| Half-scale on black canvas | +0.119 | +0.100 | 0.6575 |
+
+Logit change from current to half-scale, glaucoma images grouped by the
+non-glaucoma width range (265 to 652 px), compared with all 309 normal images:
+
+| Glaucoma group | n | Median change | AUROC current | AUROC half-scale |
+|---|---|---|---|---|
+| Narrower than every normal image | 25 | +0.22 | not computed (n < 50) | not computed |
+| Within the normal width range | 168 | +1.41 | 0.523 | 0.635 |
+| Wider than every normal image | 203 | +2.47 | 0.465 | 0.669 |
+
+The median change for normal images was +0.25.
+
+Verified findings:
+
+- In the half-scale experiment, glaucoma images gained more score than normal
+  images (median +1.80 against +0.25).
+- In both groups, wider originals gained more (Spearman between width and
+  change: +0.477 normal, +0.301 glaucoma).
+- The negative relation between width and score largely disappeared after
+  half-scaling, but remained after size equalization.
+- Glaucoma images within the normal width range also gained score, and their
+  AUROC against all normal images rose from 0.523 to 0.635. The half-scale
+  improvement is therefore not only a result of the size difference between
+  the groups.
+
+Interpretation (hypothesis, not tested directly): taken together, the two
+tests suggest that the scale of the image content (for example how large the
+optic disc and nearby structures appear, compared with the full fundus
+photographs used in training) affects the scores more than pixel resolution
+does. This is the leading explanation from this investigation, but it is not
+proven. The half-scale change also adds a black border and reduces
+resolution, the width groups come from the data, all results are from one
+seed, and labeling criteria remain untested.
+
 ## Review status
 
 - Baseline arithmetic, local label consistency, paths and preprocessing:
@@ -496,6 +549,9 @@ was not tested. This is exploratory evidence from one seed.
 - Size-equalization test (3 December 2026): planned before running,
   completed and documented. It did not improve ACRIMA ranking and does not
   support pixel resolution as a contributor.
+- Score change by original width (3 December 2026, post-hoc): documented.
+  It links the size finding with the half-scale result and points to the
+  scale of image content as the leading, unproven explanation.
 - One fixed potential improvement: implemented, tested and evaluated, with
   both benefits and adverse effects reported.
 - Findings and limitations: documented for team review. Story closure
