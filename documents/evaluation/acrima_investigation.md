@@ -671,6 +671,28 @@ transformation unsuitable as a direct deployment change. These are
 exploratory replications on the same datasets, not independent confirmation
 on new data.
 
+## Possible next steps
+
+Not part of this story. Listed for team discussion; none has been tested, and
+neither is expected to improve results with certainty. ACRIMA has now been
+used throughout this investigation, so it should not be used to design or
+tune a fix and then to measure that fix.
+
+- **Image-type check in the app (team decision).** Before scoring, detect
+  inputs that look like close-up optic-disc crops rather than wider retinal
+  photographs, and return an "image type not supported" message instead of a
+  prediction. This would not improve the model, but could avoid unreliable
+  results on this kind of input. How to detect such images, and how often
+  the check would wrongly reject standard photographs, would need to be
+  designed and tested on data other than ACRIMA.
+- **Scale augmentation during training (research follow-up).** Train new
+  models with random zoom in and out, so they see structures at different
+  scales. This addresses the framing sensitivity found here, but would
+  require new training, new calibration on development data and a new
+  frozen evaluation, and would replace the approved model only with team
+  approval. A fair test of whether it reduces the framing effect would need
+  external data not used in this investigation.
+
 ## Review status
 
 - Baseline arithmetic, local label consistency, paths and preprocessing:
