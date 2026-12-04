@@ -368,9 +368,10 @@ Recorded before running the intervention on 2 December 2026.
 Clarification added on 2 December 2026, after the plan was recorded: "the
 deployed shared seed-42 model" refers to the approved shared seed-42 PyTorch
 checkpoint, which is the model this experiment used. The application runs an
-ONNX conversion of that checkpoint. The team reported that the conversion
-gives the same results on the 1,024 validation eyes; that check is not part of
-this investigation. The plan above is otherwise unchanged.
+ONNX conversion of that checkpoint. The team reported close agreement on the
+1,024 validation eyes, with one cataract classification difference associated
+with preprocessing. That comparison is separate from this investigation. The
+plan above is otherwise unchanged.
 
 ## Pilot outcome
 
