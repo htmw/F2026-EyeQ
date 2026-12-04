@@ -222,6 +222,11 @@ Next planned check: compare a sample of preprocessed ACRIMA images with
 preprocessed images from another external dataset (for example ORIGA) to see
 what the model receives as input, in particular the size of the optic disc.
 
+Status note added on 3 December 2026: image framing was later examined in
+"Initial visual framing check" and "Pilot outcome", and acquisition
+differences in "Original image property check". Labeling criteria remain
+untested. None of the three is established as the cause.
+
 ## Initial visual framing check
 
 Checked on 2 December 2026. Selected four images per dataset and label group
@@ -314,6 +319,76 @@ drop-in change to the approved pipeline. Retain the frozen production setup.
 This is exploratory evidence from one seed, not proof of causation or a
 validated improvement. No threshold was tuned on these external results.
 
+## Original image property check
+
+Checked on 3 December 2026. No model was run. This check looks at the
+"acquisition differences" hypothesis: whether the two ACRIMA label groups
+differ in simple image properties. Some of these properties (for example
+colour, contrast and sharpness) could also relate to the disease itself.
+
+Method: `scripts/acrima_image_properties.py` reads all 705 original ACRIMA
+images (before preprocessing), the project-generated labels in
+`labels/external/acrima_labels.csv` (built from the `_g_` filename rule, which
+is not yet confirmed by the authors), and the saved seed 42 glaucoma logits in
+`results/external/frozen_run_20261030/predictions.csv`. For each property it
+reports the median per label group, the AUC of the property alone for
+separating the groups (0.5 means no separation; values far below 0.5 mean
+separation in the other direction), and the Spearman correlation with the
+saved logits. Output: `results/acrima_investigation/image_properties_20261203/`
+(`image_properties.csv` per image, `summary.json`).
+
+| Property | Median normal | Median glaucoma | AUC for label | Spearman with shared logit | Spearman with single logit |
+|---|---|---|---|---|---|
+| Width (px) | 346 | 673 | 0.871 | -0.194 | -0.365 |
+| File size (kB) | 17.8 | 42.6 | 0.819 | -0.317 | -0.420 |
+| Mean red | 179.7 | 197.2 | 0.604 | -0.112 | -0.249 |
+| Mean green | 107.2 | 84.3 | 0.272 | -0.181 | -0.106 |
+| Mean blue | 31.6 | 17.5 | 0.278 | -0.147 | -0.121 |
+| Brightness | 106.9 | 99.6 | 0.408 | -0.161 | -0.203 |
+| Contrast | 21.8 | 18.7 | 0.393 | -0.302 | -0.262 |
+| Laplacian variance | 13.3 | 5.3 | 0.046 | -0.158 | 0.160 |
+
+Height gives the same result as width; 10 of 705 images are not square.
+
+Verified findings:
+
+- Original image size differs strongly between the groups. Normal widths range
+  from 265 to 652 px (median 346). Glaucoma widths range from 178 to 1420 px
+  (median 673). Width alone separates the groups with AUC 0.871, higher than
+  the shared seed 42 model (0.5098).
+- 203 of 396 glaucoma images are wider than every normal image.
+- Within each label group, wider originals receive lower saved logits
+  (Spearman for normal: -0.379 shared, -0.304 single; for glaucoma: -0.216
+  shared, -0.241 single). Because glaucoma images tend to be wider, this
+  relation works against correct ranking.
+- Among glaucoma images, the image number in the filename correlates with
+  width (Spearman 0.679); among normal images it does not (-0.137).
+- Colour and sharpness also differ between groups. Laplacian variance depends
+  strongly on the original pixel size, so it is not an independent finding.
+- All images are RGB, contain no EXIF metadata, and share one JPEG
+  quantization table (recorded per image by the script and summarized under
+  `file_encoding` in `summary.json`), so these encoding settings do not differ
+  by group.
+
+Hypotheses, not tested here:
+
+- The size difference may come from different cameras, crop sizes or
+  collection batches for the two groups. The image number pattern is
+  consistent with batches, but the dataset documentation reviewed so far does
+  not describe this.
+- Preprocessing resizes every image to 512 x 512, so small originals are
+  enlarged and large originals are reduced. The two groups may therefore
+  differ in sharpness and apparent scale for reasons unrelated to glaucoma.
+- This could contribute to the below-chance single-task result (0.314), but
+  that link is not shown by correlations alone.
+
+Limitations: this is an exploratory check run after the external results were
+seen. Correlations do not establish cause. No confidence intervals were
+computed. No size-matched comparison is reported, because the size
+distributions differ substantially and any size bins would be chosen after
+seeing the data. Of the 396 glaucoma images, 168 are within the non-glaucoma
+width range (265 to 652 px), 25 are narrower and 203 are wider. The check does not verify the diagnoses or explain why the sizes differ.
+
 ## Review status
 
 - Baseline arithmetic, local label consistency, paths and preprocessing:
@@ -321,6 +396,9 @@ validated improvement. No threshold was tuned on these external results.
   still open and must not be described as completed.
 - Initial score and visual investigation: documented; causal explanation
   remains unresolved.
+- Original image property check (3 December 2026): documented. Original
+  image size differs strongly between label groups and relates to the saved
+  scores; the cause of the size difference is unknown.
 - One fixed potential improvement: implemented, tested and evaluated, with
   both benefits and adverse effects reported.
 - Findings and limitations: documented for team review. Story closure and
