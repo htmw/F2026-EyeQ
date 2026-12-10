@@ -29,8 +29,8 @@ two binary heads. For each condition it returns No concern, Refer, or Uncertain,
 were trained on eye-level labels derived from ODIR-5K. Calibration, decision thresholds with a 90\%
 sensitivity floor and an abstention band were fitted on the internal validation split and frozen
 before any testing. On the internal test split, the application model reached an AUROC of 0.995 for
-cataract and 0.921 for glaucoma, and the shared backbone performed as well as separate
-single-disease models, although neither design was consistently better on external data. On four
+cataract and 0.921 for glaucoma, and \peachaddition{the shared backbone had a slightly higher mean AUROC than
+separate single-disease models}, although neither design was consistently better on external data. On four
 public external data sets scored with the frozen settings, performance dropped. The cataract AUROC
 was 0.909 on retina\_dataset\_2016, and the glaucoma AUROC ranged from 0.760 to 0.869 on full fundus
 photographs but was near chance on the tightly cropped ACRIMA set. Sensitivity fell below the
@@ -279,8 +279,8 @@ photographs (Section VIII-B). It checks for the dark or white camera border that
 photograph: a photograph fails when fewer than three of its four corners are almost black or almost
 white. Close-up crops of the optic disc, such as those in ACRIMA, fail this check, but a close-up
 with a black border added around it passes.}
-Dark, hazy or blurred fundus photographs are not rejected, because haze is often a sign of cataract
-itself. These photographs are scored and receive ``Uncertain, refer'' when the model is not
+\peachaddition{Photographs that pass both checks are not rejected for being dark, hazy or blurred,} because
+haze is often a sign of cataract itself. These photographs are scored and receive ``Uncertain, refer'' when the model is not
 confident. \peachaddition{The thresholds of both checks were set on ODIR-5K training photographs only, and
 neither check is part of the evaluation pipeline, so they do not affect which test images are scored.}
 
@@ -401,8 +401,9 @@ difference changed from seed to seed.
 fundus photographs. A follow-up investigation}
 (\path{documents/evaluation/acrima_investigation.md}) \peachaddition{kept the frozen model and settings unchanged.
 It confirmed that the labels follow the ACRIMA authors' naming rule and reproduced the saved
-metrics. The low AUROC does not depend on the threshold or the calibration, because both keep the
-order of the scores, and glaucoma and non-glaucoma photographs received almost the same scores.
+metrics. The low AUROC does not come from the threshold or the calibration: AUROC does not depend on the
+threshold, and the frozen Platt calibration is strictly increasing, so it keeps the order of the
+scores. Glaucoma and non-glaucoma photographs received almost the same scores.
 Making the image content smaller (half scale on a black canvas) raised the ACRIMA AUROC of the
 application model from 0.510 to 0.658 (paired difference +0.148, 95\% interval +0.100 to +0.194).
 Repeated on all six glaucoma models (shared and single-task, three seeds each), the same change
@@ -575,10 +576,11 @@ what drives its decisions.
 
 \peachaddition{DUAL includes a prototype web application for clinic staff. A user signs in, selects or registers a
 patient, and uploads one fundus photograph of the right eye, the left eye or each eye, as a JPG or
-PNG file of up to 20 MB. The application runs the two upload checks described in Section VII, stores
-the original photograph and its 512} \(\times\) \peachaddition{512 preprocessed copy, and scores the photograph.
-For each eye and condition, it shows the result (No concern, Refer, or Uncertain,
-refer), the calibrated risk score with its threshold, and a Grad-CAM heatmap} \cite{ref10} \peachaddition{of the
+PNG file of up to 20 MB. The application runs the two upload checks described in Section VII and stores
+the original photograph and its 512} \(\times\) \peachaddition{512 preprocessed copy. Only a photograph that passes
+both checks is scored. For each eye and condition, it shows the result (No concern, Refer, or Uncertain,
+refer), the calibrated risk score with its threshold, and, when the model gives a valid activation map,
+a Grad-CAM heatmap} \cite{ref10} \peachaddition{of the
 regions that most influenced the score. A dashboard shows the signed-in user's patients and
 screenings, past screenings are listed on a History page, and each screening or patient summary can
 be exported as a PDF.}
@@ -668,9 +670,9 @@ been validated in a clinical setting.
 DUAL screens one fundus photograph for cataract and glaucoma with a single shared network and gives
 a triage decision for each condition. With calibration, thresholds and an abstention band fixed on
 internal validation before testing, the application model reached internal test AUROCs of 0.995 for
-cataract and 0.921 for glaucoma and referred all 40 cataract eyes and 43 of 45 glaucoma eyes. The
-shared backbone performed as well as separate single-disease models, with no consistent winner on
-external data. The external results were weaker. On four public data sets, the AUROC fell to 0.909
+cataract and 0.921 for glaucoma and referred all 40 cataract eyes and 43 of 45 glaucoma eyes. \peachaddition{The
+shared backbone had a slightly higher mean internal AUROC than separate single-disease models,} with
+no consistent winner on external data. The external results were weaker. On four public data sets, the AUROC fell to 0.909
 for cataract and to between 0.760 and 0.869 for glaucoma on full fundus photographs, sensitivity
 dropped below the 90\% floor, and the calibrated probabilities did not transfer. The shortcut checks
 raise further concerns: the cataract head refers most hazy or blurred photographs without cataract,
