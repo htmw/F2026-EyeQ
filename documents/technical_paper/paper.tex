@@ -447,7 +447,7 @@ between seeds, and the per-seed confidence intervals overlapped widely. At the f
 the two designs made similar trade-offs. The cataract-only models referred 39 or 40 of the 40
 cataract eyes at a specificity of 91.3\% to 92.4\%, compared with 40 of 40 at 91.5\% to 93.8\% for
 the shared model. The glaucoma-only models referred 42 to 44 of the 45 glaucoma eyes at 61.6\% to
-71.5\%, compared with 40 to 44 at 67.3\% to 73.0\% for the shared model. The shared model had slightly higher mean internal AUROC, but external performance differences varied by dataset; these results do not establish equivalence or non-inferiority, and they do not show that sharing improves accuracy. A shared model also means that the application needs only one network instead of two.
+71.5\%, compared with 40 to 44 at 67.3\% to 73.0\% for the shared model. The shared model had slightly higher mean internal AUROC, but external performance differences varied by \peachaddition{data set}; these results do not establish equivalence or non-inferiority, and they do not show that sharing improves accuracy. A shared model also means that the application needs only one network instead of two.
 
 Paired differences, computed with the same 2,000 bootstrap resamples for both designs
 (\path{results/task17/paired_auroc_differences.csv}), support this. Internally, the shared model was
@@ -460,8 +460,7 @@ other intervals included zero. The full comparison is reported in
 
 
 \textbf{Scope of the ablation conclusion.}
-The shared model had slightly higher average internal AUROC, while external
-differences varied by dataset. A paired confidence interval containing zero
+A paired confidence interval containing zero
 does not establish equivalence or non-inferiority. The individual 95\%
 bootstrap intervals were not adjusted for multiple comparisons.
 
@@ -655,11 +654,11 @@ treat both eyes of a person as independent and may be too narrow.
 
 The cataract head referred 86\% of the media-opacity eyes, which are graded as not cataract, and
 93\% of normal eyes once they were blurred with a Gaussian filter of sigma 4. Its Grad-CAM heatmaps
-were often strongest at the upper edge of the image. The glaucoma heatmaps peaked inside the optic
-disc in only 37\% of ORIGA photographs, so the glaucoma head may also rely on evidence away from the
-disc. Hazy or blurred photographs without cataract are therefore likely to be referred, and on data
-sets where cataract photographs are also hazier, cataract results may overstate the model's true
-ability to recognize cataract.
+were often strongest at the upper edge of the image. \peachaddition{Hazy or strongly blurred photographs without cataract
+are therefore likely to be referred,} and on data sets where cataract photographs are also hazier,
+cataract results may overstate the model's true ability to recognize cataract. \peachaddition{The glaucoma heatmaps
+peaked inside the optic disc in only 37\% of ORIGA photographs, so the glaucoma head may also rely on
+evidence away from the disc.}
 
 DUAL screens for only two conditions, from one photograph per eye, and does not grade severity. It
 is a triage aid for deciding who should see a specialist, not a diagnostic device, and it has not
@@ -675,7 +674,7 @@ shared backbone had a slightly higher mean internal AUROC than separate single-d
 no consistent winner on external data. The external results were weaker. On four public data sets, the AUROC fell to 0.909
 for cataract and to between 0.760 and 0.869 for glaucoma on full fundus photographs, sensitivity
 dropped below the 90\% floor, and the calibrated probabilities did not transfer. The shortcut checks
-raise further concerns: the cataract head refers most hazy or blurred photographs without cataract,
+raise further concerns: the cataract head refers most hazy or \peachaddition{strongly blurred} photographs without cataract,
 and the glaucoma heatmaps peak on the optic disc in only some of the photographs. DUAL is a research
 prototype and is not ready for clinical screening.
 
