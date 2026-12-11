@@ -376,8 +376,7 @@ AUROC of the application model with its 95\% interval and the mean over the thre
 design. Every model performed worse on external photographs than on the internal test split. For the
 application model, the cataract AUROC fell from 0.995 internally to 0.909 on retina\_dataset\_2016,
 and the glaucoma AUROC fell from 0.921 to 0.869 on DRISHTI-GS, 0.766 on ORIGA, 0.760 on
-retina\_dataset\_2016 and 0.510 on ACRIMA. On ACRIMA, every model scored near or below chance (0.31
-to 0.64)\peachaddition{, as discussed at the end of this subsection.}
+retina\_dataset\_2016 and 0.510 on ACRIMA. On ACRIMA, AUROC ranged from 0.31 to 0.64 across the six models\peachaddition{, as discussed at the end of this subsection.}
 
 For the application model, sensitivity also fell below the 90\% floor that every setting had met on
 validation. With uncertain eyes counted as referrals, it referred 73.0\% of the cataract-positive
@@ -392,28 +391,13 @@ calibration had been fitted on ODIR-5K validation eyes, of which only 4.5\% had 
 had glaucoma. The expected calibration error of the application model ranged from 0.125 to 0.602.
 Neither design was consistently better on the external sets. With every seed, the single-task model
 had the higher AUROC on ORIGA (by 0.013 to 0.034) and for cataract on retina\_dataset\_2016 (by
-0.007 to 0.023), whereas the shared model was higher on ACRIMA, where both designs were near or
-below chance. On DRISHTI-GS and for glaucoma on retina\_dataset\_2016, the direction of the
+0.007 to 0.023), whereas the shared model was higher on ACRIMA, where both designs had lower mean AUROC than on the other external sets. On DRISHTI-GS and for glaucoma on retina\_dataset\_2016, the direction of the
 difference changed from seed to seed.
 
 \textbf{Interpretation of ACRIMA performance.}
-\peachaddition{ACRIMA photographs are close-up crops around the optic disc, whereas the models were trained on full
-fundus photographs. A follow-up investigation}
-(\path{documents/evaluation/acrima_investigation.md}) \peachaddition{kept the frozen model and settings unchanged.
-It confirmed that the labels follow the ACRIMA authors' naming rule and reproduced the saved
-metrics. The low AUROC does not come from the threshold or the calibration: AUROC does not depend on the
-threshold, and the frozen Platt calibration is strictly increasing, so it keeps the order of the
-scores. Glaucoma and non-glaucoma photographs received almost the same scores.
-Making the image content smaller (half scale on a black canvas) raised the ACRIMA AUROC of the
-application model from 0.510 to 0.658 (paired difference +0.148, 95\% interval +0.100 to +0.194).
-Repeated on all six glaucoma models (shared and single-task, three seeds each), the same change
-raised the ACRIMA AUROC of all six, with intervals above zero for five. This supports sensitivity to
-image presentation as one contributor to the drop, but scale, padding and resolution were changed
-together, so no single cause was isolated. The change is not a usable fix: under the frozen
-thresholds, it raised the ORIGA referral rate of the application model from 41.4\% to 91.8\%. All
-experiments after the baseline check were exploratory and were informed by ACRIMA results already
-seen. The repeat on six models used the same data sets, so it is not an independent confirmation.}
-
+\peachaddition{A follow-up investigation checked the label mapping, reproduced the
+baseline results and tested whether changing image scale affected performance.
+Section VIII-F reports the experiments and their limitations.}
 
 \begin{table*}[t]
 \caption{External AUROC and application-model referral and calibration metrics}
@@ -571,6 +555,82 @@ attends to the optic disc, more so in glaucoma eyes, but on ORIGA the peak lay o
 most photographs. As with the cataract heatmaps, these results describe where the model looks, not
 what drives its decisions.
 
+\subsection{Exploratory Investigation of ACRIMA Performance}
+
+\peachaddition{We investigated ACRIMA because the application model had an AUROC of 0.510 on this
+set, close to chance. First, we checked the labels against the dataset authors'
+Readme, which identifies filenames containing \texttt{\_g\_} as glaucoma. All 705
+labels matched this rule. We also reproduced the saved metrics and preprocessed
+images exactly. These checks found no mismatch in our label mapping or evaluation
+pipeline. Changing the threshold alone cannot repair poor ranking, and the positive
+Platt scaling used here preserves the order of the model scores.}
+
+\peachaddition{ACRIMA photographs show a close-up of the optic disc, whereas ODIR training
+photographs show a wider retinal view. To test whether image scale mattered, we
+resized each existing 512 } \(\times\) \peachaddition{ 512 input to 256 } \(\times\) \peachaddition{ 256 using area
+interpolation and placed it in the center of a black 512 } \(\times\) \peachaddition{ 512 canvas
+} (Fig.~\ref{fig:3}). \peachaddition{ This makes the structures smaller but does not recover the
+missing retinal area. We kept the trained weights, calibration and decision
+thresholds unchanged. A separate experiment that resized cropped ACRIMA images
+through 265 } \(\times\) \peachaddition{ 265 pixels before the standard 512-pixel output did not
+improve the application model's AUROC (0.510 to 0.498). That result applies to this
+particular resizing procedure; it does not rule out all resolution effects.}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/acrima_framing.png}
+\caption{Illustration of the scale experiment using preprocessed inputs: (a) ODIR training photograph 0\_right.jpg; (b) ACRIMA photograph Im001\_ACRIMA.jpg; and (c) the same ACRIMA input reduced to half its width and height with black padding. These examples illustrate the transformation, not its average effect. The half-scale input was used only in the exploratory experiments.}\label{fig:3}
+\end{figure*}
+
+\peachaddition{For the application model, half-scale input increased ACRIMA AUROC from 0.510 to
+0.658. We repeated the comparison for all three shared models and all three
+single-task glaucoma models } (Table~\ref{tab:III}). \peachaddition{ AUROC increased numerically for
+all six, and five paired 95\% bootstrap intervals were entirely above zero. The
+shared seed 42 run repeated the initial experiment, so four of the five additional
+models met this criterion. Each interval used 2,000 paired image-level bootstrap
+resamples with seed 42. Each resample used the same images in both conditions. The intervals describe
+image-sampling uncertainty for each fitted model and were not adjusted for multiple
+comparisons. Patient identifiers were unavailable, so dependence between images
+could make the intervals too narrow. The six models were evaluated on the same dataset, so these are
+not six independent external cohorts.}
+
+\begin{table}[t]
+\caption{ACRIMA AUROC before and after half-scale input. The last column gives the paired change and its 95\% bootstrap interval.}\label{tab:III}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lll}
+\toprule
+Model and seed & Before to after & Change [95\% CI] \\
+\midrule
+Shared 42 & 0.510 to 0.658 & +0.148 [+0.100, +0.194] \\
+Shared 43 & 0.642 to 0.657 & +0.015 [-0.039, +0.067] \\
+Shared 44 & 0.514 to 0.614 & +0.100 [+0.066, +0.133] \\
+Single 42 & 0.314 to 0.614 & +0.300 [+0.257, +0.341] \\
+Single 43 & 0.505 to 0.679 & +0.175 [+0.131, +0.214] \\
+Single 44 & 0.404 to 0.614 & +0.210 [+0.157, +0.264] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\peachaddition{Better ranking did not mean better referral decisions with the frozen settings.
+On ORIGA, the application model's referral rate rose from 41.38\% to 91.85\%,
+while specificity fell from 68.46\% to 10.79\%. The single-task seed 42 model also
+lost AUROC on ORIGA, with a paired change of -0.059 (95\% interval -0.102 to
+-0.016). The score shifts differed across models. We therefore did not add this
+transformation to the application or replace any frozen external results.}
+
+These findings support image framing as a contributor to the ACRIMA performance
+drop, but they do not establish it as the only cause. Shrinking an image also
+changes its effective resolution and adds padding, so the experiment cannot
+separate these effects. Different diagnostic criteria may also contribute. The
+ACRIMA data available to us do not include enough clinical information to compare
+how diagnoses were made, and our team could not clinically regrade the images.
+The experiment plans were written before each run, but after we had seen the
+original ACRIMA results. All findings are therefore exploratory. Any proposed
+change needs development-data testing and a separate evaluation on previously
+unused data before it can be treated as an improvement. Scripts, plans and saved outputs are documented in
+\path{documents/evaluation/acrima_investigation.md}.
+
 \section{Application}
 
 \peachaddition{DUAL includes a prototype web application for clinic staff. A user signs in, selects or registers a
@@ -584,7 +644,7 @@ regions that most influenced the score. A dashboard shows the signed-in user's p
 screenings, past screenings are listed on a History page, and each screening or patient summary can
 be exported as a PDF.}
 
-Fig.~\ref{fig:3} shows how the application connects to the data, model and evaluation pipeline. The
+Fig.~\ref{fig:4} shows how the application connects to the data, model and evaluation pipeline. The
 front end is a React application built with Vite and hosted on Vercel. It calls a back end written
 in Python with FastAPI and \peachaddition{hosted on Google Cloud Run, which provides 23 REST endpoints for
 sign-in, patients, photographs, screenings, PDF exports, per-user summaries and model information.}
@@ -607,7 +667,7 @@ and is intended for academic, non-commercial use.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/pipeline.png}
-\caption{Overview of the DUAL pipeline, from data to the screening application.}\label{fig:3}
+\caption{Overview of the DUAL pipeline, from data to the screening application.}\label{fig:4}
 \end{figure*}
 
 \section{Limitations}
@@ -622,8 +682,8 @@ optic disc crops rather than full fundus photographs like those used in training
 of retina\_dataset\_2016 have not been clinically verified and should not be treated as adjudicated
 ground truth. The copy we used is kept in the team repository with a SHA-256 hash for every image.
 Both data sets are reported in separate rows, and ACRIMA was left out of the optic disc heatmap
-check. Because every model scored near or below chance on ACRIMA, it says little about how the
-models handle full fundus photographs. \peachaddition{The border check in the application (Section VII) rejects
+check. The poor ACRIMA results and the exploratory scale experiment should not be
+generalized to full fundus photographs without further testing. \peachaddition{The border check in the application (Section VII) rejects
 crops like those in ACRIMA at upload, but not when a black border has been added around them.}
 
 All training data come from a single source, ODIR-5K. Its labels were derived from free-text

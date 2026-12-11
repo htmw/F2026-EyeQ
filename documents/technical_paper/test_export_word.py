@@ -56,7 +56,7 @@ class WordExportTests(unittest.TestCase):
         self.assertIn('0.90', math_text)
         self.assertIn('0.05', math_text)
         self.assertIn('Specificity', math_text)
-        self.assertEqual(len(self.doc.inline_shapes), 3)  # Only original figures.
+        self.assertEqual(len(self.doc.inline_shapes), 4)  # Includes the ACRIMA framing comparison.
 
 
 if __name__ == '__main__':
