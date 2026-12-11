@@ -1,11 +1,14 @@
 % !LW recipe = DUAL paper PDF and Word
-% Source: team draft v0.13. Compile twice with pdflatex or use latexmk -pdf paper.tex.
+% Source: team draft v0.14. Compile twice with pdflatex or use latexmk -pdf paper.tex.
 \documentclass[conference,a4paper]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,graphicx,booktabs,longtable,url}
 \usepackage{xcolor,soul}
 % Remove the wrapper after revising a highlighted passage.
 \newcommand{\pendingedit}[1]{\hl{#1}}
+% Peach marks text added in v0.14 for team review. Remove the wrapper once reviewed.
+\definecolor{reviewpeach}{RGB}{255,218,185}
+\newcommand{\peachaddition}[1]{{\sethlcolor{reviewpeach}\hl{#1}}}
 
 \usepackage[hidelinks]{hyperref}
 \title{DUAL: Dual Ocular Screener for Cataract and Glaucoma Triage from Fundus Photographs}
@@ -26,17 +29,17 @@ two binary heads. For each condition it returns No concern, Refer, or Uncertain,
 were trained on eye-level labels derived from ODIR-5K. Calibration, decision thresholds with a 90\%
 sensitivity floor and an abstention band were fitted on the internal validation split and frozen
 before any testing. On the internal test split, the application model reached an AUROC of 0.995 for
-cataract and 0.921 for glaucoma, and the shared backbone performed as well as separate
-single-disease models, although neither design was consistently better on external data. On four
+cataract and 0.921 for glaucoma, and \peachaddition{the shared backbone had a slightly higher mean AUROC than
+separate single-disease models}, although neither design was consistently better on external data. On four
 public external data sets scored with the frozen settings, performance dropped. The cataract AUROC
 was 0.909 on retina\_dataset\_2016, and the glaucoma AUROC ranged from 0.760 to 0.869 on full fundus
 photographs but was near chance on the tightly cropped ACRIMA set. Sensitivity fell below the
 validation floor, and the calibrated probabilities were far too low. In the shortcut checks, the
 cataract head referred most hazy or strongly blurred photographs without cataract, and the strongest
 point of the glaucoma heatmap fell inside the optic disc in 37\% of ORIGA and 67\% of DRISHTI-GS
-photographs. \pendingedit{DUAL is a research prototype, and these external results and shortcut checks show what
-must improve before it could be used clinically. [Pending: update once the frozen model is connected
-to the application.]}
+photographs. \peachaddition{The frozen model runs in a web application for clinic staff.} DUAL is a research prototype,
+and these external results and shortcut checks show what must improve before it could be used
+clinically.
 
 \end{abstract}
 \begin{IEEEkeywords}
@@ -78,9 +81,8 @@ same training loop; (3) calibration, decision thresholds and an abstention band 
 validation only and frozen before any test data were scored; (4) external validation on four public
 data sets that were never used for training, scored with the frozen settings; (5) shortcut checks,
 consisting of a haze check on media-opacity eyes, a synthetic blur test and Grad-CAM \cite{ref10}
-heatmaps of the cataract and glaucoma outputs, including an optic disc check; and \pendingedit{(6) a prototype
-web application for the screening workflow, which still uses a mock scoring model until the frozen
-model is connected. [Pending: update once the frozen model is connected to the application.]}
+heatmaps of the cataract and glaucoma outputs, including an optic disc check; and (6) a prototype
+web application for the screening workflow, \peachaddition{which runs the frozen model and its calibration.}
 
 Section II reviews related work. Sections III to V describe the data, labels and preprocessing,
 Sections VI and VII cover the model, training and calibration, and Section VIII reports the results.
@@ -270,13 +272,17 @@ for choosing settings. With the application model, 8 of the 21 eyes were uncerta
 referred in total. Because these eyes have no reliable disease labels, the check shows how the rule
 behaves on poor-quality photographs, not whether its decisions are correct.
 
-In the application, an upload quality check runs before the model. It rejects only photographs that
+\peachaddition{In the application, two upload checks run before the model.} The first rejects only photographs that
 cannot be screened: files that cannot be opened as images, almost completely black photographs, and
-images in which no round, reddish fundus region is found. Dark, hazy or blurred fundus photographs
-are not rejected, because haze is often a sign of cataract itself. These photographs are scored and
-receive ``Uncertain, refer'' when the model is not confident. The thresholds of the quality check
-were set on ODIR-5K training photographs only, and the check is not part of the evaluation pipeline,
-so it does not affect which test images are scored.
+images in which no round, reddish fundus region is found. \peachaddition{The second was added because the model is near chance on the close-up ACRIMA
+photographs (Section VIII-B). It checks for the dark or white camera border that surrounds a full fundus
+photograph: a photograph fails when fewer than three of its four corners are almost black or almost
+white. Close-up crops of the optic disc, such as those in ACRIMA, fail this check, but a close-up
+with a black border added around it passes.}
+\peachaddition{Photographs that pass both checks are not rejected for being dark, hazy or blurred,} because
+haze is often a sign of cataract itself. These photographs are scored and receive ``Uncertain, refer'' when the model is not
+confident. \peachaddition{The thresholds of both checks were set on ODIR-5K training photographs only, and
+neither check is part of the evaluation pipeline, so they do not affect which test images are scored.}
 
 
 
@@ -371,8 +377,7 @@ design. Every model performed worse on external photographs than on the internal
 application model, the cataract AUROC fell from 0.995 internally to 0.909 on retina\_dataset\_2016,
 and the glaucoma AUROC fell from 0.921 to 0.869 on DRISHTI-GS, 0.766 on ORIGA, 0.760 on
 retina\_dataset\_2016 and 0.510 on ACRIMA. On ACRIMA, every model scored near or below chance (0.31
-to 0.64). Its photographs are tight crops of the optic disc rather than full fundus photographs,
- which is a possible explanation for the performance drop, although the effect of cropping was not isolated from other dataset differences.
+to 0.64)\peachaddition{, as discussed at the end of this subsection.}
 
 For the application model, sensitivity also fell below the 90\% floor that every setting had met on
 validation. With uncertain eyes counted as referrals, it referred 73.0\% of the cataract-positive
@@ -391,12 +396,23 @@ had the higher AUROC on ORIGA (by 0.013 to 0.034) and for cataract on retina\_da
 below chance. On DRISHTI-GS and for glaucoma on retina\_dataset\_2016, the direction of the
 difference changed from seed to seed.
 
-
-
 \textbf{Interpretation of ACRIMA performance.}
-The difference between optic-disc crops and full fundus photographs is a possible
-explanation for the observed performance drop. These experiments did not isolate
-the effect of cropping from other differences between datasets.
+\peachaddition{ACRIMA photographs are close-up crops around the optic disc, whereas the models were trained on full
+fundus photographs. A follow-up investigation}
+(\path{documents/evaluation/acrima_investigation.md}) \peachaddition{kept the frozen model and settings unchanged.
+It confirmed that the labels follow the ACRIMA authors' naming rule and reproduced the saved
+metrics. The low AUROC does not come from the threshold or the calibration: AUROC does not depend on the
+threshold, and the frozen Platt calibration is strictly increasing, so it keeps the order of the
+scores. Glaucoma and non-glaucoma photographs received almost the same scores.
+Making the image content smaller (half scale on a black canvas) raised the ACRIMA AUROC of the
+application model from 0.510 to 0.658 (paired difference +0.148, 95\% interval +0.100 to +0.194).
+Repeated on all six glaucoma models (shared and single-task, three seeds each), the same change
+raised the ACRIMA AUROC of all six, with intervals above zero for five. This supports sensitivity to
+image presentation as one contributor to the drop, but scale, padding and resolution were changed
+together, so no single cause was isolated. The change is not a usable fix: under the frozen
+thresholds, it raised the ORIGA referral rate of the application model from 41.4\% to 91.8\%. All
+experiments after the baseline check were exploratory and were informed by ACRIMA results already
+seen. The repeat on six models used the same data sets, so it is not an independent confirmation.}
 
 
 \begin{table*}[t]
@@ -431,7 +447,7 @@ between seeds, and the per-seed confidence intervals overlapped widely. At the f
 the two designs made similar trade-offs. The cataract-only models referred 39 or 40 of the 40
 cataract eyes at a specificity of 91.3\% to 92.4\%, compared with 40 of 40 at 91.5\% to 93.8\% for
 the shared model. The glaucoma-only models referred 42 to 44 of the 45 glaucoma eyes at 61.6\% to
-71.5\%, compared with 40 to 44 at 67.3\% to 73.0\% for the shared model. The shared model had slightly higher mean internal AUROC, but external performance differences varied by dataset; these results do not establish equivalence or non-inferiority, and they do not show that sharing improves accuracy. A shared model also means that the application needs only one network instead of two.
+71.5\%, compared with 40 to 44 at 67.3\% to 73.0\% for the shared model. The shared model had slightly higher mean internal AUROC, but external performance differences varied by \peachaddition{data set}; these results do not establish equivalence or non-inferiority, and they do not show that sharing improves accuracy. A shared model also means that the application needs only one network instead of two.
 
 Paired differences, computed with the same 2,000 bootstrap resamples for both designs
 (\path{results/task17/paired_auroc_differences.csv}), support this. Internally, the shared model was
@@ -444,8 +460,7 @@ other intervals included zero. The full comparison is reported in
 
 
 \textbf{Scope of the ablation conclusion.}
-The shared model had slightly higher average internal AUROC, while external
-differences varied by dataset. A paired confidence interval containing zero
+A paired confidence interval containing zero
 does not establish equivalence or non-inferiority. The individual 95\%
 bootstrap intervals were not adjusted for multiple comparisons.
 
@@ -558,31 +573,36 @@ what drives its decisions.
 
 \section{Application}
 
-\pendingedit{DUAL includes a prototype web application for clinic staff. [Pending: final description once the
-application features are complete.]} A user selects a patient and the left or right eye, and uploads
-one fundus photograph as a JPG or PNG file of up to 20 MB. The application runs the quality check,
-stores the original photograph and its 512 \(\times\) 512 preprocessed copy, and scores the
-photograph. For each condition, it shows the result (No concern, Refer, or Uncertain, refer), the
-calibrated risk score with its threshold, and a Grad-CAM heatmap \cite{ref10} of the regions that
-most influenced the score. Past screenings are listed on a History page.
+\peachaddition{DUAL includes a prototype web application for clinic staff. A user signs in, selects or registers a
+patient, and uploads one fundus photograph of the right eye, the left eye or each eye, as a JPG or
+PNG file of up to 20 MB. The application runs the two upload checks described in Section VII and stores
+the original photograph and its 512} \(\times\) \peachaddition{512 preprocessed copy. Only a photograph that passes
+both checks is scored. For each eye and condition, it shows the result (No concern, Refer, or Uncertain,
+refer), the calibrated risk score with its threshold, and, when the model gives a valid activation map,
+a Grad-CAM heatmap} \cite{ref10} \peachaddition{of the
+regions that most influenced the score. A dashboard shows the signed-in user's patients and
+screenings, past screenings are listed on a History page, and each screening or patient summary can
+be exported as a PDF.}
 
 Fig.~\ref{fig:3} shows how the application connects to the data, model and evaluation pipeline. The
 front end is a React application built with Vite and hosted on Vercel. It calls a back end written
-in Python with FastAPI and hosted on Render, which provides 20 REST endpoints for sign-in, patients,
-photographs, screenings, PDF exports and model information. Records are stored in a PostgreSQL
-database on Supabase, and photographs and heatmaps are kept in private Supabase Storage buckets that
+in Python with FastAPI and \peachaddition{hosted on Google Cloud Run, which provides 23 REST endpoints for
+sign-in, patients, photographs, screenings, PDF exports, per-user summaries and model information.}
+Records are stored in a PostgreSQL database on Supabase, and photographs and heatmaps are kept in
+private Supabase Storage buckets that
 the browser can reach only through the API. Staff passwords are stored as PBKDF2 hashes, and
-sessions use an HttpOnly cookie that expires after 12 hours. \pendingedit{Sign-in and PDF export of screening and
-patient summaries are implemented and tested in the back end, but the front end does not yet include
-a sign-in page or an export button. [Pending: update once the sign-in page and PDF export are added
-to the front end.]}
+sessions use an HttpOnly cookie that expires after 12 hours.
 
-\pendingedit{In the current version, the back end uses a stand-in model that returns placeholder scores and
-heatmaps, clearly marked as mock, so that the whole workflow can be tested end to end. Connecting
-the frozen shared model (seed 42) and its calibration to the application is planned for the final
-sprint. [Pending: update once the frozen model and its calibration are connected to the
-application.]} The application contains only fictitious patient records and is intended for academic,
-non-commercial use.
+\peachaddition{The back end runs the frozen shared model (seed 42), exported to the ONNX format and run with ONNX
+Runtime, together with the frozen calibration, thresholds and uncertainty margins from Section VII.
+The model and calibration files are checked against their SHA-256 hashes when they are loaded, and
+each screening record stores the model version. To check that the application reproduces the frozen
+results, all 1,024 internal validation eyes were preprocessed again from the original photographs
+and scored with the ONNX model and the frozen settings. The calibrated probabilities differed from the frozen
+values by at most 0.0008, and only one decision changed: an eye without cataract, whose frozen
+cataract probability lay exactly on the edge of the uncertainty band, moved from ``Uncertain,
+refer'' to ``No concern''. No decision for a positive eye changed.} The application contains only fictitious patient records
+and is intended for academic, non-commercial use.
 
 \begin{figure*}[t]
 \centering
@@ -603,7 +623,8 @@ of retina\_dataset\_2016 have not been clinically verified and should not be tre
 ground truth. The copy we used is kept in the team repository with a SHA-256 hash for every image.
 Both data sets are reported in separate rows, and ACRIMA was left out of the optic disc heatmap
 check. Because every model scored near or below chance on ACRIMA, it says little about how the
-models handle full fundus photographs.
+models handle full fundus photographs. \peachaddition{The border check in the application (Section VII) rejects
+crops like those in ACRIMA at upload, but not when a black border has been added around them.}
 
 All training data come from a single source, ODIR-5K. Its labels were derived from free-text
 diagnostic keywords for each eye and were not regraded by specialists, so some labels may be wrong.
@@ -633,11 +654,11 @@ treat both eyes of a person as independent and may be too narrow.
 
 The cataract head referred 86\% of the media-opacity eyes, which are graded as not cataract, and
 93\% of normal eyes once they were blurred with a Gaussian filter of sigma 4. Its Grad-CAM heatmaps
-were often strongest at the upper edge of the image. The glaucoma heatmaps peaked inside the optic
-disc in only 37\% of ORIGA photographs, so the glaucoma head may also rely on evidence away from the
-disc. Hazy or blurred photographs without cataract are therefore likely to be referred, and on data
-sets where cataract photographs are also hazier, cataract results may overstate the model's true
-ability to recognize cataract.
+were often strongest at the upper edge of the image. \peachaddition{Hazy or strongly blurred photographs without cataract
+are therefore likely to be referred,} and on data sets where cataract photographs are also hazier,
+cataract results may overstate the model's true ability to recognize cataract. \peachaddition{The glaucoma heatmaps
+peaked inside the optic disc in only 37\% of ORIGA photographs, so the glaucoma head may also rely on
+evidence away from the disc.}
 
 DUAL screens for only two conditions, from one photograph per eye, and does not grade severity. It
 is a triage aid for deciding who should see a specialist, not a diagnostic device, and it has not
@@ -648,12 +669,12 @@ been validated in a clinical setting.
 DUAL screens one fundus photograph for cataract and glaucoma with a single shared network and gives
 a triage decision for each condition. With calibration, thresholds and an abstention band fixed on
 internal validation before testing, the application model reached internal test AUROCs of 0.995 for
-cataract and 0.921 for glaucoma and referred all 40 cataract eyes and 43 of 45 glaucoma eyes. The
-shared backbone performed as well as separate single-disease models, with no consistent winner on
-external data. The external results were weaker. On four public data sets, the AUROC fell to 0.909
+cataract and 0.921 for glaucoma and referred all 40 cataract eyes and 43 of 45 glaucoma eyes. \peachaddition{The
+shared backbone had a slightly higher mean internal AUROC than separate single-disease models,} with
+no consistent winner on external data. The external results were weaker. On four public data sets, the AUROC fell to 0.909
 for cataract and to between 0.760 and 0.869 for glaucoma on full fundus photographs, sensitivity
 dropped below the 90\% floor, and the calibrated probabilities did not transfer. The shortcut checks
-raise further concerns: the cataract head refers most hazy or blurred photographs without cataract,
+raise further concerns: the cataract head refers most hazy or \peachaddition{strongly blurred} photographs without cataract,
 and the glaucoma heatmaps peak on the optic disc in only some of the photographs. DUAL is a research
 prototype and is not ready for clinical screening.
 
@@ -663,9 +684,8 @@ calibration should be checked on photographs from each new camera and population
 with patient identifiers so that confidence intervals account for both eyes of a person. Training
 with media-opacity and blurred photographs labeled as not cataract, or with image-quality labels,
 could reduce the sensitivity to haze, and disc-centered images, as used by G-RISK \cite{ref9}, could
-make glaucoma detection more stable across data sets. \pendingedit{Finally, connecting the frozen model to the
-web application and testing it with clinic staff would show whether the referral load is workable in
-practice. [Pending: revise once the model connection and application testing are complete.]}
+make glaucoma detection more stable across data sets. \peachaddition{Finally, testing the web application with clinic staff
+would show whether the referral load is workable in practice.}
 
 \section*{AI Use Disclosure}
 
