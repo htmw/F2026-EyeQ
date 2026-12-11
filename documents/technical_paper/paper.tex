@@ -558,7 +558,7 @@ what drives its decisions.
 \subsection{Exploratory Investigation of ACRIMA Performance}
 
 \peachaddition{We investigated ACRIMA because the application model had an AUROC of 0.510 on this
-set, close to chance. First, we checked the labels against the dataset authors'
+set, close to chance. First, we checked the labels against the ACRIMA authors'
 Readme, which identifies filenames containing \texttt{\_g\_} as glaucoma. All 705
 labels matched this rule. We also reproduced the saved metrics and preprocessed
 images exactly. These checks found no mismatch in our label mapping or evaluation
@@ -567,12 +567,11 @@ Platt scaling used here preserves the order of the model scores.}
 
 \peachaddition{ACRIMA photographs show a close-up of the optic disc, whereas ODIR training
 photographs show a wider retinal view. To test whether image scale mattered, we
-resized each existing 512 } \(\times\) \peachaddition{ 512 input to 256 } \(\times\) \peachaddition{ 256 using area
-interpolation and placed it in the center of a black 512 } \(\times\) \peachaddition{ 512 canvas
-} (Fig.~\ref{fig:3}). \peachaddition{ This makes the structures smaller but does not recover the
+resized each existing 512} \(\times\) \peachaddition{512 input to 256} \(\times\) \peachaddition{256 using area
+interpolation and placed it in the center of a black 512} \(\times\) \peachaddition{512 canvas} (Fig.~\ref{fig:3}). \peachaddition{This makes the structures smaller but does not recover the
 missing retinal area. We kept the trained weights, calibration and decision
 thresholds unchanged. A separate experiment that resized cropped ACRIMA images
-through 265 } \(\times\) \peachaddition{ 265 pixels before the standard 512-pixel output did not
+through 265} \(\times\) \peachaddition{265 pixels before the standard 512-pixel output did not
 improve the application model's AUROC (0.510 to 0.498). That result applies to this
 particular resizing procedure; it does not rule out all resolution effects.}
 
@@ -584,14 +583,14 @@ particular resizing procedure; it does not rule out all resolution effects.}
 
 \peachaddition{For the application model, half-scale input increased ACRIMA AUROC from 0.510 to
 0.658. We repeated the comparison for all three shared models and all three
-single-task glaucoma models } (Table~\ref{tab:III}). \peachaddition{ AUROC increased numerically for
+single-task glaucoma models} (Table~\ref{tab:III}). \peachaddition{AUROC increased numerically for
 all six, and five paired 95\% bootstrap intervals were entirely above zero. The
 shared seed 42 run repeated the initial experiment, so four of the five additional
 models met this criterion. Each interval used 2,000 paired image-level bootstrap
 resamples with seed 42. Each resample used the same images in both conditions. The intervals describe
 image-sampling uncertainty for each fitted model and were not adjusted for multiple
 comparisons. Patient identifiers were unavailable, so dependence between images
-could make the intervals too narrow. The six models were evaluated on the same dataset, so these are
+could make the intervals too narrow. The six models were evaluated on the same data set, so these are
 not six independent external cohorts.}
 
 \begin{table}[t]
