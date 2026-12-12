@@ -5,8 +5,8 @@
 CS691 Capstone, Pace University, Fall 2026. Team EyeQ.
 
 > **Research prototype, not a medical device.** DUAL helps decide who should
-> see an eye specialist. It does not diagnose. The model in the live app is
-> still a mock, and every patient in the app is made up.
+> see an eye specialist. It does not diagnose. Every patient in the app is
+> made up.
 
 ## Contents
 - [Overview](#overview)
@@ -59,7 +59,8 @@ flowchart TD
     G --> H[No concern / Refer / Uncertain, refer]
 ```
 
-In the app, the model step is still a mock (see [Live demo](#live-demo)).
+In the live app, the model step runs the trained shared model (seed 42),
+exported to ONNX (see [Live demo](#live-demo)).
 
 ### Data
 ODIR-5K is the only training data. The external sets (ORIGA, DRISHTI-GS,
@@ -167,24 +168,19 @@ Details: `results/task15/final_haze_safety_assessment.md`.
 
 ## Live demo
 - App: https://dual-eyeq-frontend.vercel.app/
-- Back end API docs: https://dual-eyeq-backend.onrender.com/docs
+- Back end API docs: https://eyeq-backend-138339220996.us-west1.run.app/docs
 
-To sign in (temporary, until the in-app login screen is added in Sprint 2):
+Sign in on the app's login page with the demo account:
 
-1. Open the back end API docs. The first load can take up to a minute while
-   the server wakes up.
-2. Open `POST /auth/login`, click Try it out, use the body below, then click Execute:
+    email: demo.clinician@example.com
+    password: demo
 
-       {"email": "demo.clinician@example.com", "password": "demo"}
-
-3. In the same browser, open the app and use the menu to go to Upload or History.
-
-Known limitations: reloading any page other than Home shows a 404, the doctor
-name and Sign Out in the top bar are placeholders, and Safari may block the
-sign-in, so use Chrome. The demo account and all patients are made up, and the
-scores come from a mock model (`backend/mock_model.py`: made-up scores,
-heatmaps marked "MOCK" and placeholder thresholds). The trained model and the
-approved calibration settings replace it later.
+The live app runs the trained shared model (seed 42), exported to ONNX, with the
+frozen calibration settings. The back end runs on Google Cloud Run and the front
+end on Vercel. Each photo is checked at upload (unreadable, too dark, not a fundus
+photo, or a close-up crop) before it can be screened, and each result comes with a
+heatmap. The demo account and all patients are made up, so only add made-up
+patients.
 
 ## Getting started
 
@@ -258,7 +254,7 @@ Supabase project:
 
        python -c "from backend import seed; seed.init()"
 
-   This adds the demo clinician `emily.geller@example.com` (with that
+   This adds the demo clinician `demo.clinician@example.com` (with that
    password), four made-up patients and five screenings, using photos from
    `data/Internal/ODIR-5K/Training Images/`.
 
@@ -380,7 +376,6 @@ datasets in this repo is fine, since the project is not commercial.
 - Calibration was fitted on ODIR-5K and does not transfer to the external sets.
 - The cataract haze check suggests the model may react to haze or image
   quality (see Results).
-- The model in the live app is still a mock.
 
 ## Team
 Team EyeQ, CS691 Capstone, Pace University (advisor: Professor Wong).
