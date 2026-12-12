@@ -326,18 +326,37 @@ checkpoints downloaded.
 
 ## Project structure
 
-    backend/      the API (FastAPI, Supabase PostgreSQL and Storage) with the mock model
+    backend/      the API (FastAPI, Supabase PostgreSQL and Storage). The live app runs
+                  the seed-42 ONNX model (onnx_model.py); mock_model.py is only for
+                  local runs and tests
     data/         the datasets (see Datasets)
-    database/     the database tables (schema.sql), for setting up a new database
-    documents/    course material, sprint files and the external evaluation protocol
+    database/     the database tables (schema.sql) and later changes (migrations/)
+    documents/    course and project files, one folder per kind: architecture_diagrams,
+                  burndown_charts, completed_tasks, evaluation (protocols and the ACRIMA
+                  investigation), onnx (ONNX check report), personas, presentations,
+                  project_description, retrospectives, sprint_planning, team_agreement,
+                  technical_paper, test_cases, user_stories
     frontend/     the app (React + Vite)
     labels/       per-eye ODIR labels, the split file and external labels
-    notebooks/    exploration
     results/      training (task11/), calibration (calibration/), internal test (task13/),
-                  cataract haze checks (task15/) and external test (external/)
-    scripts/      project code: labels, split, preprocessing, models, training, calibration, evaluation
+                  cataract haze checks (task15/), glaucoma heatmap check (task16/),
+                  multi-task ablation (task17/), external test (external/) and the
+                  ACRIMA investigation (acrima_investigation/)
+    scripts/      project code: labels, split, preprocessing, models, training, calibration,
+                  evaluation, the photo checks the app runs at upload, and the ONNX check
     src/dual/     shared settings (the random seed in config.py)
     tests/        automatic checks
+
+Files at the top level:
+
+    Dockerfile, .dockerignore, .gcloudignore   how the back end is built and uploaded to Google Cloud Run
+    requirements.txt            packages for the app and its tests
+    requirements-onnx.txt       requirements.txt plus ONNX Runtime, for the live back end
+    requirements-training.txt   extra packages to train and evaluate the models
+    pyproject.toml              makes src/dual installable
+    .env.example                template for the back end settings (copy it to .env)
+    .gitignore, .gitattributes  Git settings
+    .vscode/                    editor settings for building the technical paper
 
 ## Datasets
 
