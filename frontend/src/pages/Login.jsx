@@ -120,7 +120,7 @@ function Login() {
         </Button>
 
         <p className="auth-demo__note caption-rg">
-          Try DUAL with sample patients and mock results.
+          Try DUAL with sample patients and explore the screening workflow.
         </p>
       </div>
     </AuthLayout>

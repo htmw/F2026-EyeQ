@@ -69,8 +69,9 @@ function About() {
             <p className="about__text">
               One shared ResNet backbone with two heads: cataract vs not, and
               glaucoma vs not. Scores are calibrated on ODIR-5K validation data.
-              When the photo is poor or the model is unsure, it answers
-              Uncertain, refer.
+              Photos that fail quality checks are rejected. A calibrated score
+              within the uncertainty margin around its referral threshold
+              is classified as Uncertain and requires referral.
             </p>
           </Card>
 

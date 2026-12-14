@@ -22,12 +22,6 @@ import "../styles/record/record.css";
 import { EYE_LABELS, CONDITION_LABELS } from "../data/labels.js";
 import { formatDate } from "../utils/format.js";
 
-const INFLUENCE = {
-  no_concern: "Low influence intensity",
-  refer: "Elevated influence pattern",
-  uncertain: "Influence unclear",
-};
-
 function RecordMessage({ children }) {
   return (
     <main className="main record">
@@ -170,7 +164,7 @@ function Record() {
               title={`${CONDITION_LABELS[item.condition]} heatmap`}
               description={
                 item.heatmap_url
-                  ? INFLUENCE[item.result]
+                  ? "Highlights image regions that influenced the model score, not the location of disease."
                   : "Heatmap unavailable for this result."
               }
               result={item.result}

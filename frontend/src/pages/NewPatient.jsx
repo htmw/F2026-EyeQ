@@ -227,8 +227,7 @@ function NewPatient() {
             <div className="new-patient__section-info">
               <h2 className="body-semibold">Eye history</h2>
               <p className="new-patient__muted caption-rg">
-                Known conditions and risk factors, shown on the patient page
-                next to screening results. Optional.
+                Known conditions and risk factors. Optional.
               </p>
             </div>
 

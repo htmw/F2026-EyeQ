@@ -53,7 +53,7 @@ function getAttention(screening) {
 
   return {
     imageUrl: assetUrl(screening.image?.url),
-    eyebrow: "Original photo",
+    eyebrow: "Processed photo",
     title: "No referral findings",
     description:
       "Cataract and glaucoma are both below their referral thresholds.",

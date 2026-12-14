@@ -25,15 +25,15 @@ const STEPS = [
 const RESULTS = [
   {
     result: "no_concern",
-    text: "Both scores are below their referral thresholds.",
+    text: "The condition's score is below its referral threshold and outside the uncertainty margin.",
   },
   {
     result: "refer",
-    text: "At least one condition is at or above its threshold.",
+    text: "The condition's score is above its referral threshold and outside the uncertainty margin.",
   },
   {
     result: "uncertain",
-    text: "The photo or the model is too uncertain to call.",
+    text: "The condition's score is within the uncertainty margin around its referral threshold.",
   },
 ];
 
@@ -94,8 +94,9 @@ function Home() {
         <Card>
           <h2 className="h2">Reading a result</h2>
           <p className="home__text body-rg">
-            Each eye gets one of three results. Refer and Uncertain both mean
-            the eye needs a full examination.
+            Each condition gets one of three results. The overall eye result is
+            Refer if either condition is Refer or Uncertain; otherwise,
+            it is No concern.
           </p>
           <ul className="home__results">
             {RESULTS.map((item) => (
